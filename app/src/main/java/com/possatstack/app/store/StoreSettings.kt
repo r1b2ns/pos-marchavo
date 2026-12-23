@@ -8,8 +8,14 @@ data class StoreProfile(val name: String, val currency: CurrencyCode)
 interface StoreSettings {
     val profile: StateFlow<StoreProfile?>
     val isBackupConfirmed: StateFlow<Boolean>
+    val isBackupOffered: StateFlow<Boolean>
+    val isDollarPending: StateFlow<Boolean>
 
     fun saveProfile(profile: StoreProfile)
 
     fun setBackupConfirmed(confirmed: Boolean)
+
+    fun setBackupOffered(offered: Boolean)
+
+    fun setDollarPending(pending: Boolean)
 }

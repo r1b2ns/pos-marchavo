@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,7 @@ private enum class BackupTab { Seeds, QrCode }
 @Composable
 fun WalletSeedPhraseScreen(
     viewModel: WalletViewModel = hiltViewModel(),
+    onBackedUp: () -> Unit = {},
     onContinue: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,11 +87,23 @@ fun WalletSeedPhraseScreen(
     val words = mnemonic?.split(" ") ?: emptyList()
     var selectedTab by remember { mutableStateOf(BackupTab.Seeds) }
     var hasBackedUp by remember { mutableStateOf(false) }
+    var isBackedUp by rememberSaveable { mutableStateOf(false) }
     var quiz by remember { mutableStateOf<BackupQuiz?>(null) }
 
     val currentQuiz = quiz
+    if (isBackedUp && onContinue != null) {
+        BackupDoneContent(onContinue = onContinue)
+        return
+    }
     if (currentQuiz != null && onContinue != null) {
-        BackupQuizContent(quiz = currentQuiz, onSolved = onContinue, onShowWords = { quiz = null })
+        BackupQuizContent(
+            quiz = currentQuiz,
+            onSolved = {
+                isBackedUp = true
+                onBackedUp()
+            },
+            onShowWords = { quiz = null },
+        )
         return
     }
 

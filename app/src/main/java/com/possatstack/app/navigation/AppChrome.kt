@@ -51,6 +51,7 @@ fun screenChrome(destination: NavDestination?): ScreenChrome =
         destination == null -> ScreenChrome(title = null, hasTopBar = false)
         destination.hasRoute<AppDestination.Welcome>() -> ScreenChrome(title = null, hasTopBar = false)
         destination.hasRoute<AppDestination.ChargePaid>() -> ScreenChrome(title = null, hasTopBar = false)
+        destination.hasRoute<AppDestination.ProtectMoney>() -> ScreenChrome(title = null, hasTopBar = false)
         destination.hasRoute<AppDestination.Charge>() -> ScreenChrome(title = null, tab = MainTab.CHARGE)
         destination.hasRoute<AppDestination.Sales>() -> ScreenChrome(R.string.sales_title, tab = MainTab.SALES)
         destination.hasRoute<AppDestination.Statement>() ->

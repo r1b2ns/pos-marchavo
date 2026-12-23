@@ -50,12 +50,12 @@ class LightningChargeDeviceTest {
         runBlocking {
             withTimeout(TIMEOUT_MS) { lightning.subscriberCount.first { it > 0 } }
             val charge = charge()
-            assertEquals(893L, charge.amountSats)
+            assertEquals(5_000L, charge.amountSats)
             val invoice = (charge.payload as ChargePayload.LightningInvoice).bolt11
 
             lightning.emit(LightningEvent.PaymentDetected(invoice))
             awaitStatus(charge, ChargeStatus.Detected)
-            lightning.emit(LightningEvent.PaymentReceived("payment-1", invoice, 893L, 42L))
+            lightning.emit(LightningEvent.PaymentReceived("payment-1", invoice, 5_000L, 42L))
             awaitStatus(charge, ChargeStatus.Paid("payment-1", 42L))
             Unit
         }

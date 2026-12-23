@@ -9,9 +9,6 @@ sealed interface AppDestination {
     data object Welcome : AppDestination
 
     @Serializable
-    data object OnboardingSetup : AppDestination
-
-    @Serializable
     data object StoreSetup : AppDestination
 
     @Serializable
@@ -23,6 +20,9 @@ sealed interface AppDestination {
 
     @Serializable
     data class ChargePaid(val chargeId: String) : AppDestination
+
+    @Serializable
+    data object ProtectMoney : AppDestination
 
     @Serializable
     data object Sales : AppDestination

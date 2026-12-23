@@ -114,13 +114,14 @@ class DollarScreenTest {
     }
 
     @Test
-    fun withoutBackupItOnlyOffersTheBackup() {
+    fun withoutBackupItCanBeTurnedOnAndRemindsAboutTheCode() {
         settings.setBackupConfirmed(false)
         show()
         shot("dollar-backup")
-        tap(R.string.dollar_backup_action)
+        compose.onNodeWithText(string(R.string.dollar_turn_on)).assertExists()
+        compose.onNodeWithText(string(R.string.dollar_backup_needed)).assertExists()
+        tap(R.string.backup_write_now)
         assertEquals(1, backups)
-        compose.onNodeWithText(string(R.string.dollar_turn_on)).assertDoesNotExist()
     }
 
     @Test

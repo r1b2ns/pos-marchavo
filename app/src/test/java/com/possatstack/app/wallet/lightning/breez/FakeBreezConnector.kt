@@ -21,6 +21,7 @@ import breez_sdk_spark.SdkException
 import breez_sdk_spark.SendPaymentMethod
 import breez_sdk_spark.SendPaymentRequest
 import com.possatstack.app.wallet.lightning.LightningEngineState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +75,7 @@ internal class FakeBreezSession : BreezSession {
     }
 
     var parsed: InputType? = null
+    var labelGate: CompletableDeferred<Unit>? = null
     var parseFailure: Exception? = null
     var prepareFailure: Exception? = null
     var lnurlResponse: PrepareLnurlPayResponse? = null
@@ -158,7 +160,11 @@ internal class FakeBreezSession : BreezSession {
 
     override suspend fun sparkAddress(): String = SPARK_ADDRESS
 
-    override suspend fun stableLabel(): String? = label
+    override suspend fun stableLabel(): String? {
+        labelGate?.await()
+        failure?.let { throw it }
+        return label
+    }
 
     override suspend fun setStableLabel(label: String?) {
         failure?.let { throw it }

@@ -306,6 +306,33 @@ class WalletViewModelTest {
         }
 
     @Test
+    fun `a new wallet remembers the dollar choice and forgets the old backup offer`() =
+        runTest {
+            settings.setBackupOffered(true)
+            val viewModel = newViewModel()
+            viewModel.createWallet(keepsInDollars = true)
+            advanceUntilIdle()
+
+            assertTrue(settings.isDollarPending.value)
+            assertFalse(settings.isBackupOffered.value)
+        }
+
+    @Test
+    fun `restoring or deleting a wallet drops a dollar choice made for another one`() =
+        runTest {
+            val viewModel = newViewModel()
+            settings.setDollarPending(true)
+            viewModel.importWallet(List(12) { "word" }.joinToString(" "))
+            advanceUntilIdle()
+            assertFalse(settings.isDollarPending.value)
+
+            settings.setDollarPending(true)
+            viewModel.deleteWallet()
+            advanceUntilIdle()
+            assertFalse(settings.isDollarPending.value)
+        }
+
+    @Test
     fun `importWallet reports success even when a wallet already exists`() =
         runTest {
             settings.setBackupConfirmed(false)

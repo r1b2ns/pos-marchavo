@@ -25,12 +25,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.math.BigInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -121,15 +123,22 @@ internal class BreezStablecoinConnector(
             _state.value = DollarState.Unavailable
             return
         }
+        while (!hasReadSetting()) delay(READ_RETRY_MS)
+    }
+
+    private suspend fun hasReadSetting(): Boolean =
         try {
-            val label = access.useSession { it.stableLabel() }
-            _state.update { DollarState.Available(isOn = label == BreezDollar.LABEL) }
+            withTimeoutOrNull(READ_TIMEOUT_MS) {
+                val label = access.useSession { it.stableLabel() }
+                _state.update { DollarState.Available(isOn = label == BreezDollar.LABEL) }
+                true
+            } ?: false
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
             AppLogger.warning(TAG, "Could not read the dollar setting: ${exception.javaClass.simpleName}")
+            false
         }
-    }
 
     private fun onEvent(event: SdkEvent) {
         val isFailing =
@@ -186,6 +195,8 @@ internal class BreezStablecoinConnector(
 
     private companion object {
         const val TAG = "BreezStablecoinConnector"
+        const val READ_TIMEOUT_MS = 10_000L
+        const val READ_RETRY_MS = 5_000L
         const val ESTIMATE_PERCENT = 98L
     }
 }

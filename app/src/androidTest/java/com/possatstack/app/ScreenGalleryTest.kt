@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -40,9 +41,9 @@ import com.possatstack.app.ui.charge.ChargeScreen
 import com.possatstack.app.ui.charge.ChargeViewModel
 import com.possatstack.app.ui.dollar.DollarScreen
 import com.possatstack.app.ui.dollar.DollarViewModel
-import com.possatstack.app.ui.onboarding.OnboardingSetupScreen
-import com.possatstack.app.ui.onboarding.StoreSetupScreen
-import com.possatstack.app.ui.onboarding.WelcomeCarouselScreen
+import com.possatstack.app.ui.onboarding.OnboardingScreen
+import com.possatstack.app.ui.onboarding.ProtectMoneyScreen
+import com.possatstack.app.ui.onboarding.SetupProgress
 import com.possatstack.app.ui.sales.SaleDetailScreen
 import com.possatstack.app.ui.sales.SaleDetailViewModel
 import com.possatstack.app.ui.sales.SalesScreen
@@ -53,6 +54,8 @@ import com.possatstack.app.ui.settings.SettingsViewModel
 import com.possatstack.app.ui.theme.PosTheme
 import com.possatstack.app.ui.wallet.WalletScreen
 import com.possatstack.app.ui.wallet.WalletViewModel
+import com.possatstack.app.ui.wallet.seedphrase.BackupQuiz
+import com.possatstack.app.ui.wallet.seedphrase.BackupQuizContent
 import com.possatstack.app.ui.wallet.seedphrase.SeedPhraseWarningScreen
 import com.possatstack.app.util.FiatFormatter
 import com.possatstack.app.wallet.FakeOnChainWalletEngine
@@ -91,6 +94,7 @@ import org.junit.Test
 import java.io.File
 import java.io.FileOutputStream
 import java.math.BigDecimal
+import kotlin.random.Random
 
 class ScreenGalleryTest {
     @get:Rule
@@ -182,30 +186,67 @@ class ScreenGalleryTest {
         records.save(ChargeRecord("lnbcfakeb", 50L, "USD", "50000", "fake", at, at))
     }
 
-    @Test
-    fun onboardingWelcome() {
-        show { WelcomeCarouselScreen(onCreateWallet = {}, onRestoreWallet = {}) }
-        shot("onboarding-welcome")
+    private fun showOnboarding(progress: SetupProgress = SetupProgress()) =
+        show { OnboardingScreen("", progress, { _, _ -> }, {}, {}, {}) }
+
+    private fun answerName() {
+        compose.onNodeWithText(string(R.string.store_name)).performTextInput(storeName)
+        compose.onNodeWithText(string(R.string.send_continue)).performClick()
+        waitFor(string(R.string.onboarding_money_title))
     }
 
     @Test
-    fun onboardingCreate() {
-        show { OnboardingSetupScreen(onCreate = {}) }
-        shot("onboarding-create")
+    fun onboardingQuestions() {
+        showOnboarding()
+        shot("onboarding-1-name")
+        answerName()
+        shot("onboarding-2-money")
+        compose.onNodeWithText(string(R.string.onboarding_dollar_title)).performScrollTo().performClick()
+        shot("onboarding-2-money-chosen")
+        compose.onNodeWithText(string(R.string.onboarding_money_keep_dollar)).performClick()
+        waitFor(string(R.string.onboarding_backup_title))
+        shot("onboarding-3-backup")
     }
 
     @Test
-    fun onboardingStore() {
-        val viewModel = SettingsViewModel(FakeStoreSettings(), engine, connector)
-        show(R.string.your_store) { StoreSetupScreen(string(R.string.start_charging), {}, viewModel) }
-        shot("onboarding-store")
+    fun onboardingReady() {
+        showOnboarding(SetupProgress(hasWallet = true, isReceiving = true, isInDollars = true))
+        answerName()
+        compose.onNodeWithText(string(R.string.onboarding_dollar_title)).performScrollTo().performClick()
+        compose.onNodeWithText(string(R.string.onboarding_money_keep_dollar)).performClick()
+        compose.onNodeWithText(string(R.string.onboarding_backup_later)).performClick()
+        waitFor(string(R.string.onboarding_first_charge))
+        shot("onboarding-4-ready")
+    }
+
+    @Test
+    fun protectMoney() {
+        show { ProtectMoneyScreen(onBackup = {}, onLater = {}) }
+        shot("protect-money")
+    }
+
+    @Test
+    fun backupQuiz() {
+        val quiz = BackupQuiz.of(List(12) { "exemplo${it + 1}" }, Random(3))
+        show(R.string.recovery_phrase) { BackupQuizContent(quiz, onSolved = {}, onShowWords = {}) }
+        shot("backup-quiz")
+    }
+
+    @Test
+    fun chargeReminder() {
+        settings.setBackupOffered(true)
+        runBlocking { fillSmallSale() }
+        val viewModel = ChargeViewModel(creator, rates, sales, settings)
+        show(tab = MainTab.CHARGE) { ChargeScreen({}, {}, {}, viewModel) }
+        waitFor(string(R.string.protect_reminder_title))
+        shot("charge-reminder")
     }
 
     @Test
     fun chargeKeypad() {
         runBlocking { fillSmallSale() }
         val viewModel = ChargeViewModel(creator, rates, sales, settings)
-        show(tab = MainTab.CHARGE) { ChargeScreen({}, {}, viewModel) }
+        show(tab = MainTab.CHARGE) { ChargeScreen({}, {}, {}, viewModel) }
         waitFor(string(R.string.charge_enter_amount))
         shot("charge-empty")
         listOf("8" to 8L, "5" to 85L, "0" to 850L).forEachIndexed { index, (digit, cents) ->
@@ -220,7 +261,7 @@ class ScreenGalleryTest {
     fun chargeOffline() {
         engine.callFailure = WalletError.LightningUnavailable(LightningUnavailableReason.NO_NETWORK)
         val viewModel = ChargeViewModel(creator, rates, sales, settings)
-        show(tab = MainTab.CHARGE) { ChargeScreen({}, {}, viewModel) }
+        show(tab = MainTab.CHARGE) { ChargeScreen({}, {}, {}, viewModel) }
         listOf("5", "0", "0").forEach { compose.onNodeWithText(it).performClick() }
         compose.onNodeWithText(string(R.string.charge_amount, usd(500L))).performClick()
         waitFor(string(R.string.problem_network_title))

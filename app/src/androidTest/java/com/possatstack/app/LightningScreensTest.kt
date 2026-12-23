@@ -102,7 +102,7 @@ class LightningScreensTest {
             PosTheme(darkTheme = false, dynamicColor = false) {
                 when (val current = screen) {
                     Screen.Keypad ->
-                        ChargeScreen({ screen = Screen.Payment(it) }, { screen = Screen.Sales }, keypad)
+                        ChargeScreen({ screen = Screen.Payment(it) }, { screen = Screen.Sales }, {}, keypad)
                     is Screen.Payment ->
                         ChargeDetailsScreen(
                             onDismiss = { screen = Screen.Keypad },

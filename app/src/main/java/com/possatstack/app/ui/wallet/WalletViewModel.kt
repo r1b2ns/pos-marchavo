@@ -63,13 +63,16 @@ class WalletViewModel
             }
         }
 
-        fun createWallet(onCreated: () -> Unit = {}) {
+        fun createWallet(
+            keepsInDollars: Boolean = false,
+            onCreated: () -> Unit = {},
+        ) {
             viewModelScope.launch {
                 if (isBlockedBySend()) return@launch
                 _state.update { it.copy(isLoading = true) }
                 runCatching { engine.createWallet(WalletNetwork.SIGNET) }
                     .onSuccess {
-                        startOver(isBackupConfirmed = false)
+                        startOver(isBackupConfirmed = false, keepsInDollars = keepsInDollars)
                         _state.update { it.copy(isLoading = false, hasWallet = true) }
                         onCreated()
                     }
@@ -100,7 +103,7 @@ class WalletViewModel
                 val mnemonicChars = mnemonic.toCharArray()
                 try {
                     engine.importWallet(WalletBackup.Bip39(mnemonicChars, WalletNetwork.SIGNET))
-                    startOver(isBackupConfirmed = true)
+                    startOver(isBackupConfirmed = true, keepsInDollars = false)
                     _state.update { it.copy(isLoading = false, hasWallet = true) }
                     onImported()
                 } catch (exception: WalletError) {
@@ -113,16 +116,20 @@ class WalletViewModel
             }
         }
 
-        private suspend fun startOver(isBackupConfirmed: Boolean) {
+        private suspend fun startOver(
+            isBackupConfirmed: Boolean,
+            keepsInDollars: Boolean,
+        ) {
             forgetWalletData(isBackupConfirmed)
-            runCatching {
-                lightningEngine.wipe()
-                lightningEngine.start()
-            }
+            val isWiped = runCatching { lightningEngine.wipe() }.isSuccess
+            storeSettings.setDollarPending(keepsInDollars)
+            if (isWiped) runCatching { lightningEngine.start() }
         }
 
         private suspend fun forgetWalletData(isBackupConfirmed: Boolean) {
             storeSettings.setBackupConfirmed(isBackupConfirmed)
+            storeSettings.setBackupOffered(false)
+            storeSettings.setDollarPending(false)
             runCatching { chargeRecords.clear() }
             runCatching { sends.clear() }
             runCatching { payouts.clear() }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -27,10 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +53,8 @@ import com.possatstack.app.ui.components.PrimaryButton
 import com.possatstack.app.ui.components.fiatText
 import com.possatstack.app.ui.components.satsText
 import com.possatstack.app.ui.theme.PosMuted
+import com.possatstack.app.ui.theme.PosWarning
+import com.possatstack.app.ui.theme.PosWarningContainer
 import com.possatstack.app.util.FiatFormatter
 import com.possatstack.app.wallet.rate.FiatAmount
 
@@ -60,6 +66,7 @@ private val COMPACT_FIXED_HEIGHT = 250.dp
 fun ChargeScreen(
     onChargeCreated: (chargeId: String) -> Unit,
     onOpenSales: () -> Unit,
+    onBackup: () -> Unit,
     viewModel: ChargeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -86,7 +93,14 @@ fun ChargeScreen(
         val keyHeight = if (isCompact) ((maxHeight - COMPACT_FIXED_HEIGHT) / 4).coerceIn(40.dp, 56.dp) else 56.dp
 
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
-            TodaySales(total = state.todayTotal, onClick = onOpenSales)
+            if (state.needsBackup) {
+                BackupReminder(
+                    isCompact = isCompact,
+                    onClick = onBackup,
+                    modifier = Modifier.padding(bottom = if (isCompact) 0.dp else 8.dp),
+                )
+            }
+            if (!state.needsBackup || !isCompact) TodaySales(total = state.todayTotal, onClick = onOpenSales)
 
             AmountDisplay(
                 text = FiatFormatter.format(state.amount),
@@ -140,6 +154,48 @@ private fun TodaySales(
 ) {
     PosCard(modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
         KeyValueRow(label = stringResource(R.string.sales_today), value = fiatText(total))
+    }
+}
+
+@Composable
+private fun BackupReminder(
+    isCompact: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(PosWarningContainer)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.protect_reminder_title),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PosWarning,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!isCompact) {
+                Text(
+                    text = stringResource(R.string.protect_reminder_message),
+                    fontSize = 13.sp,
+                    color = PosWarning,
+                )
+            }
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = PosWarning,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

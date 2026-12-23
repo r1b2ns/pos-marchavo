@@ -24,6 +24,8 @@ val DarkOnBackground = Color(0xFFE6E1E5)
 val DarkSurface = Color(0xFF1C1B1F)
 val DarkOnSurface = Color(0xFFE6E1E5)
 
+val BrandGreen = Color(0xFF0B5B3F)
+
 val PosInk = Color(0xFF16181D)
 val PosMuted = Color(0xFF5F6673)
 val PosLine = Color(0xFFE3E6EA)

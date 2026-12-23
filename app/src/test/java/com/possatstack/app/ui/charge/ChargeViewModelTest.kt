@@ -56,6 +56,34 @@ class ChargeViewModelTest {
             settings,
         )
 
+    @Test
+    fun `reminds about the backup only after it was offered and until it is done`() =
+        runTest {
+            val viewModel = newViewModel()
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.needsBackup)
+
+            settings.setBackupOffered(true)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.needsBackup)
+
+            settings.setBackupConfirmed(true)
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.needsBackup)
+        }
+
+    @Test
+    fun `a sale without backup is enough to show the reminder`() {
+        val state =
+            ChargeViewModel.State(
+                amount = FiatAmount(0, CurrencyCode.USD),
+                todayTotal = FiatAmount(100, CurrencyCode.USD),
+                isBackupConfirmed = false,
+            )
+        assertTrue(state.needsBackup)
+        assertFalse(state.copy(todayTotal = FiatAmount(0, CurrencyCode.USD)).needsBackup)
+    }
+
     private fun ChargeViewModel.type(digits: String) = digits.forEach { appendDigit(it.digitToInt()) }
 
     private fun ChargeViewModel.cents() = state.value.amount.minorUnits

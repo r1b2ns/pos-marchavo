@@ -51,19 +51,31 @@ class DollarViewModelTest {
         )
 
     @Test
-    fun `needs the backup before it can be turned on`() =
+    fun `can be turned on before the backup, which is only reminded`() =
         runTest {
             settings.setBackupConfirmed(false)
             val viewModel = viewModel()
             advanceUntilIdle()
-            assertFalse(viewModel.state.value.canTurnOn)
+            assertFalse(viewModel.state.value.isBackupConfirmed)
+            assertTrue(viewModel.state.value.canTurnOn)
             viewModel.confirm()
             advanceUntilIdle()
-            assertTrue(connector.calls.isEmpty())
+            assertEquals(listOf("activate"), connector.calls)
+        }
 
-            settings.setBackupConfirmed(true)
+    @Test
+    fun `turning off forgets a choice still waiting to be applied`() =
+        runTest {
+            connector.state.value = DollarState.Available(isOn = true)
+            settings.setDollarPending(true)
+            val viewModel = viewModel()
             advanceUntilIdle()
-            assertTrue(viewModel.state.value.canTurnOn)
+            viewModel.askToTurnOff()
+            advanceUntilIdle()
+            viewModel.confirm()
+            advanceUntilIdle()
+            assertEquals(listOf("deactivate"), connector.calls)
+            assertFalse(settings.isDollarPending.value)
         }
 
     @Test

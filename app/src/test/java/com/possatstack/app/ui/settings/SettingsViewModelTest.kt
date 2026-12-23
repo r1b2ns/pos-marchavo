@@ -48,6 +48,17 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `offers the backup once and never after it is done`() {
+        assertTrue(viewModel.shouldOfferBackup())
+        viewModel.markBackupOffered()
+        assertFalse(viewModel.shouldOfferBackup())
+
+        settings.setBackupOffered(false)
+        viewModel.confirmBackup()
+        assertFalse(viewModel.shouldOfferBackup())
+    }
+
+    @Test
     fun `restarts an unavailable engine`() =
         runTest {
             engine.forceUnavailable(LightningUnavailableReason.INVALID_API_KEY)

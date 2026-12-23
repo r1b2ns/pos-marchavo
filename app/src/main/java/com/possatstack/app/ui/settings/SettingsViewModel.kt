@@ -37,6 +37,10 @@ class SettingsViewModel
 
         fun confirmBackup() = settings.setBackupConfirmed(true)
 
+        fun shouldOfferBackup(): Boolean = !settings.isBackupConfirmed.value && !settings.isBackupOffered.value
+
+        fun markBackupOffered() = settings.setBackupOffered(true)
+
         fun restartEngine() {
             viewModelScope.launch {
                 engine.stop()

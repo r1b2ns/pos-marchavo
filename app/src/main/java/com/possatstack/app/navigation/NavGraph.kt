@@ -11,9 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,9 +31,10 @@ import com.possatstack.app.ui.charge.ChargeDetailsScreen
 import com.possatstack.app.ui.charge.ChargePaidScreen
 import com.possatstack.app.ui.charge.ChargeScreen
 import com.possatstack.app.ui.dollar.DollarScreen
-import com.possatstack.app.ui.onboarding.OnboardingSetupScreen
+import com.possatstack.app.ui.onboarding.OnboardingScreen
+import com.possatstack.app.ui.onboarding.ProtectMoneyScreen
+import com.possatstack.app.ui.onboarding.SetupProgress
 import com.possatstack.app.ui.onboarding.StoreSetupScreen
-import com.possatstack.app.ui.onboarding.WelcomeCarouselScreen
 import com.possatstack.app.ui.payout.AutoPayoutScreen
 import com.possatstack.app.ui.payout.PayoutDetailScreen
 import com.possatstack.app.ui.payout.PayoutHistoryScreen
@@ -58,6 +57,8 @@ import com.possatstack.app.ui.wallet.WalletViewModel
 import com.possatstack.app.ui.wallet.import.WalletImportScreen
 import com.possatstack.app.ui.wallet.seedphrase.SeedPhraseWarningScreen
 import com.possatstack.app.ui.wallet.seedphrase.WalletSeedPhraseScreen
+import com.possatstack.app.wallet.dollar.isOn
+import com.possatstack.app.wallet.lightning.LightningEngineState
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
@@ -136,24 +137,33 @@ fun AppNavGraph(navController: NavHostController) {
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
             composable<AppDestination.Welcome> {
-                WelcomeCarouselScreen(
-                    onCreateWallet = { navController.open(AppDestination.OnboardingSetup) },
-                    onRestoreWallet = { navController.open(AppDestination.WalletImport) },
-                )
-            }
-
-            composable<AppDestination.OnboardingSetup> {
-                var hasStarted by remember { mutableStateOf(false) }
-                OnboardingSetupScreen(
-                    isLoading = walletState.isLoading,
-                    hasFailed = hasStarted && walletState.errorMessage != null,
-                    onCreate = {
-                        hasStarted = true
+                val engineState by settingsViewModel.engineState.collectAsStateWithLifecycle()
+                val lastSyncedAt by settingsViewModel.lastSyncedAtEpochMs.collectAsStateWithLifecycle()
+                val dollarState by settingsViewModel.dollarState.collectAsStateWithLifecycle()
+                val isBackupConfirmed by settingsViewModel.isBackupConfirmed.collectAsStateWithLifecycle()
+                OnboardingScreen(
+                    initialName = storeProfile?.name.orEmpty(),
+                    progress =
+                        SetupProgress(
+                            hasWallet = walletState.hasWallet,
+                            isWorking = walletState.isLoading,
+                            hasFailed = !walletState.hasWallet && walletState.errorMessage != null,
+                            isReceiving = engineState == LightningEngineState.Ready && lastSyncedAt != null,
+                            isReceivingLate = engineState is LightningEngineState.Unavailable,
+                            isInDollars = dollarState.isOn,
+                            isBackupConfirmed = isBackupConfirmed,
+                        ),
+                    onPrepare = { name, keepsInDollars ->
                         walletViewModel.clearError()
-                        walletViewModel.createWallet {
-                            navController.replaceAllWith(AppDestination.StoreSetup)
-                        }
+                        settingsViewModel.saveStore(name)
+                        walletViewModel.createWallet(keepsInDollars)
                     },
+                    onRestore = {
+                        walletViewModel.clearError()
+                        navController.open(AppDestination.WalletImport)
+                    },
+                    onBackup = { navController.open(AppDestination.SeedPhraseWarning) },
+                    onFinish = { navController.replaceAllWith(AppDestination.Charge) },
                 )
             }
 
@@ -168,6 +178,7 @@ fun AppNavGraph(navController: NavHostController) {
                 ChargeScreen(
                     onChargeCreated = { navController.open(AppDestination.ChargeDetails(it)) },
                     onOpenSales = { navController.openTab(AppDestination.Sales) },
+                    onBackup = { navController.open(AppDestination.SeedPhraseWarning) },
                 )
             }
 
@@ -180,7 +191,23 @@ fun AppNavGraph(navController: NavHostController) {
             }
 
             composable<AppDestination.ChargePaid> {
-                ChargePaidScreen(onNewCharge = { navController.popBackStack() })
+                ChargePaidScreen(
+                    onNewCharge = {
+                        if (settingsViewModel.shouldOfferBackup()) {
+                            settingsViewModel.markBackupOffered()
+                            navController.replaceTopWith(AppDestination.ProtectMoney)
+                        } else {
+                            navController.popBackStack()
+                        }
+                    },
+                )
+            }
+
+            composable<AppDestination.ProtectMoney> {
+                ProtectMoneyScreen(
+                    onBackup = { navController.replaceTopWith(AppDestination.SeedPhraseWarning) },
+                    onLater = { navController.popBackStack() },
+                )
             }
 
             composable<AppDestination.Sales> {
@@ -283,10 +310,8 @@ fun AppNavGraph(navController: NavHostController) {
             composable<AppDestination.WalletSeedPhrase> {
                 WalletSeedPhraseScreen(
                     viewModel = walletViewModel,
-                    onContinue = {
-                        settingsViewModel.confirmBackup()
-                        navController.popBackStack()
-                    },
+                    onBackedUp = settingsViewModel::confirmBackup,
+                    onContinue = { navController.popBackStack() },
                 )
             }
 
@@ -306,7 +331,6 @@ fun AppNavGraph(navController: NavHostController) {
 
 private fun NavDestination.needsWallet(): Boolean =
     !hasRoute<AppDestination.Welcome>() &&
-        !hasRoute<AppDestination.OnboardingSetup>() &&
         !hasRoute<AppDestination.WalletImport>()
 
 private fun StatementEntry.detail(): AppDestination {

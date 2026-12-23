@@ -58,8 +58,7 @@ class DollarViewModel
         ) {
             val canTurnOn: Boolean
                 get() =
-                    status is DollarState.Available && !status.isOn && isBackupConfirmed && activation != null &&
-                        !isWorking
+                    status is DollarState.Available && !status.isOn && activation != null && !isWorking
 
             val isConverting: Boolean
                 get() = status.isOn && minimumSats > 0 && waitingSats >= minimumSats
@@ -117,6 +116,7 @@ class DollarViewModel
                 if (sends.hasPending() || payouts.hasPending()) {
                     _state.update { it.copy(problem = DollarProblem.SEND_IN_PROGRESS) }
                 } else if (isTurningOff) {
+                    settings.setDollarPending(false)
                     connector.deactivate()
                 } else {
                     connector.activate()

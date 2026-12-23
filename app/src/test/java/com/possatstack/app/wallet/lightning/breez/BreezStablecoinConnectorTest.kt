@@ -17,8 +17,10 @@ import com.possatstack.app.wallet.dollar.isOn
 import com.possatstack.app.wallet.dollar.spendable
 import com.possatstack.app.wallet.lightning.LightningEngineState
 import com.possatstack.app.wallet.rate.FakeExchangeRateProvider
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -76,6 +78,32 @@ class BreezStablecoinConnectorTest {
             } catch (_: WalletError.LightningUnavailable) {
                 assertTrue(session.labels.isEmpty())
             }
+        }
+
+    @Test
+    fun `reads the setting again when it failed for lack of internet`() =
+        runTest {
+            session.label = "USDB"
+            session.failure = SdkException.NetworkException("offline")
+            val connector = connector()
+            assertEquals(DollarState.Unavailable, connector.state.value)
+
+            session.failure = null
+            advanceTimeBy(6_000L)
+            assertEquals(DollarState.Available(isOn = true), connector.state.value)
+        }
+
+    @Test
+    fun `reads the setting again when the first answer never comes`() =
+        runTest {
+            session.labelGate = CompletableDeferred()
+            val connector = connector()
+            advanceTimeBy(11_000L)
+            assertEquals(DollarState.Unavailable, connector.state.value)
+
+            session.labelGate = null
+            advanceTimeBy(6_000L)
+            assertEquals(DollarState.Available(isOn = false), connector.state.value)
         }
 
     @Test

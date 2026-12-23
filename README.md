@@ -32,7 +32,7 @@ Accepting Bitcoin is attractive for a small shop: payments arrive in seconds, fr
 Marchavo takes care of both parts:
 
 - **Simple to charge.** A keypad, a price in dollars and a QR code that any Lightning wallet can pay.
-- **Automatic dollars.** Turn on "Keep in dollars" once, and the app converts the sales that follow. Nothing to trade by hand.
+- **Automatic dollars.** Choose "Keep in dollars" on first use, and the app converts the sales that follow. Nothing to trade by hand.
 - **Your money stays yours.** The wallet is self-custodial and created on your device. There is no account, no sign-up and no server of ours.
 - **No extra fee from us.** You pay only the network and exchange costs.
 - **No node to run.** Lightning comes built in, through the [Breez SDK](https://sdk-doc-spark.breez.technology/) (Spark implementation).
@@ -40,12 +40,12 @@ Marchavo takes care of both parts:
 
 ## How the dollar conversion works
 
-1. In Settings, open **Keep in dollars**. The app asks you to back up the recovery phrase and to have a screen lock.
-2. It shows how much will be converted and the estimated result. You confirm with the device unlock.
+1. On first use, the app asks how you want to keep what you sell: in dollars or in bitcoin. The risks and costs are on the same screen.
+2. You can change it later in Settings, under **Keep in dollars**. It shows how much will be converted and the estimated result, and you confirm with the device unlock.
 3. From then on, each payment arrives in bitcoin and is exchanged for **USDB**, a dollar token on Spark, in the same wallet.
 4. When you want, withdraw as USDT or USDC to an address on another network, by hand or automatically.
 
-The option **starts turned off**, because it moves money and depends on outside companies. If the exchange is slow or fails, you keep charging and the sales stay in bitcoin until it works again.
+**Nothing is selected for you**, because the option moves money and depends on outside companies. If the exchange is slow or fails, you keep charging and the sales stay in bitcoin until it works again.
 
 ### What it does not protect you from
 
@@ -67,19 +67,19 @@ Converting greatly reduces the exposure to the bitcoin price. It does not remove
 | Sales | Sales of the day, details of each sale, refunds |
 | Statement | Every movement of the wallet, including conversions, with totals checked against the balance |
 | Send | Pays Lightning invoices and Lightning addresses, showing the fee first |
-| Backup | 12-word recovery phrase, confirmed with a short quiz |
+| Backup | 12-word recovery code, confirmed with a short quiz. The app reminds you after the first sale |
 
 When the result of a payment is unknown, the app waits and checks. It does not retry on its own, to avoid paying twice.
 
 ## Security
 
-- The recovery phrase is encrypted with AES-256-GCM under a key kept in the Android Keystore (StrongBox when available).
-- The screens that show or restore the phrase block screenshots and screen recording.
-- Sending, withdrawing and changing the dollar option ask for the device unlock. Automatic withdrawals ask only when you turn them on.
+- The recovery code (a BIP-39 phrase) is encrypted with AES-256-GCM under a key kept in the Android Keystore (StrongBox when available).
+- The screens that show or restore the code block screenshots and screen recording.
+- Sending, withdrawing and changing the dollar option in Settings ask for the device unlock. The first choice does not, because the new wallet is empty. Automatic withdrawals ask only when you turn them on.
 - `allowBackup="false"` and the extraction rules keep wallet data out of cloud backup and device transfer.
 - Logs exist only in debug builds.
 
-**Uninstalling the app or clearing its data deletes the wallet.** Only the recovery phrase brings the money back, and nobody can recover it for you.
+**Uninstalling the app or clearing its data deletes the wallet.** Only the recovery code brings the money back, and nobody can recover it for you.
 
 ## Build from source
 

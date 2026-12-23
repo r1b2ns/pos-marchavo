@@ -1,24 +1,28 @@
 package com.possatstack.app.ui.wallet.seedphrase
 
-import java.util.Locale
 import kotlin.random.Random
 
-class BackupQuiz private constructor(private val words: List<String>, val positions: List<Int>) {
-    fun isSolvedBy(answers: List<String>): Boolean =
-        answers.size == positions.size &&
-            positions.zip(answers).all { (position, answer) ->
-                words[position - 1] == answer.trim().lowercase(Locale.ROOT)
-            }
+data class BackupQuestion(val position: Int, val answer: String, val options: List<String>)
 
+class BackupQuiz private constructor(val questions: List<BackupQuestion>) {
     companion object {
         const val QUESTION_COUNT = 3
+        const val OPTION_COUNT = 3
+        private val spareWords = listOf("market", "river", "paper")
 
         fun of(
             words: List<String>,
             random: Random = Random.Default,
         ): BackupQuiz {
             require(words.size >= QUESTION_COUNT) { "A phrase needs at least $QUESTION_COUNT words" }
-            return BackupQuiz(words, (1..words.size).shuffled(random).take(QUESTION_COUNT).sorted())
+            val positions = (1..words.size).shuffled(random).take(QUESTION_COUNT).sorted()
+            return BackupQuiz(
+                positions.map { position ->
+                    val answer = words[position - 1]
+                    val wrong = (words.distinct().shuffled(random) + spareWords).distinct() - answer
+                    BackupQuestion(position, answer, (wrong.take(OPTION_COUNT - 1) + answer).shuffled(random))
+                },
+            )
         }
     }
 }

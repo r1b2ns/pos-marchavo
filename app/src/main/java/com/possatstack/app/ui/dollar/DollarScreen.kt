@@ -115,22 +115,25 @@ private fun OffContent(
     Page(
         problem = state.problem,
         buttons = {
-            if (state.isBackupConfirmed) {
-                UnlockButton(
-                    label = stringResource(R.string.dollar_turn_on),
-                    enabled = state.canTurnOn,
-                    isLoading = state.isWorking,
-                    unlock = unlock,
+            if (!state.isBackupConfirmed) {
+                SecondaryButton(
+                    label = stringResource(R.string.backup_write_now),
+                    onClick = onBackup,
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
-            } else {
-                PrimaryButton(label = stringResource(R.string.dollar_backup_action), onClick = onBackup)
             }
+            UnlockButton(
+                label = stringResource(R.string.dollar_turn_on),
+                enabled = state.canTurnOn,
+                isLoading = state.isWorking,
+                unlock = unlock,
+            )
         },
     ) {
         if (!state.isBackupConfirmed) {
             InfoBanner(text = stringResource(R.string.dollar_backup_needed), isWarning = true)
         }
-        if (state.isBackupConfirmed && state.activation?.convertsNow == true) {
+        if (state.activation?.convertsNow == true) {
             InfoBanner(text = stringResource(R.string.dollar_converts_now), isWarning = true)
         }
         if (state.dollars > DollarAmount.ZERO) {

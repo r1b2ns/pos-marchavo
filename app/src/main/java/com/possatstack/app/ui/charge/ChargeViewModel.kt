@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -35,9 +36,14 @@ class ChargeViewModel
             val todayTotal: FiatAmount? = null,
             val isCreating: Boolean = false,
             val problem: ChargeProblem? = null,
+            val isBackupConfirmed: Boolean = true,
+            val isBackupOffered: Boolean = false,
         ) {
             val canCharge: Boolean
                 get() = amount.minorUnits > 0 && !isCreating
+
+            val needsBackup: Boolean
+                get() = !isBackupConfirmed && (isBackupOffered || (todayTotal?.minorUnits ?: 0L) > 0L)
         }
 
         private val currency = settings.profile.value?.currency ?: CurrencyCode.DEFAULT
@@ -50,6 +56,11 @@ class ChargeViewModel
 
         init {
             viewModelScope.launch { sales.changes.collect { refresh() } }
+            viewModelScope.launch {
+                combine(settings.isBackupConfirmed, settings.isBackupOffered, ::Pair).collect { (confirmed, offered) ->
+                    _state.update { it.copy(isBackupConfirmed = confirmed, isBackupOffered = offered) }
+                }
+            }
         }
 
         fun refresh() {
@@ -78,7 +89,15 @@ class ChargeViewModel
             viewModelScope.launch {
                 when (val result = chargeCreator.create(current.amount, current.memo.ifEmpty { null })) {
                     is ChargeResult.Created -> {
-                        _state.update { State(amount = FiatAmount(0, currency), todayTotal = it.todayTotal) }
+                        _state.update {
+                            it.copy(
+                                amount = FiatAmount(0, currency),
+                                memo = "",
+                                estimatedSats = null,
+                                isCreating = false,
+                                problem = null,
+                            )
+                        }
                         onCreated(result.charge.id)
                     }
                     is ChargeResult.Failed ->

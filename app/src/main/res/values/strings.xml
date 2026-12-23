@@ -29,50 +29,42 @@
     <string name="no_wallet_message">No wallet configured. Create or import one to get started.</string>
 
     <string name="wallet_create">Create new wallet</string>
-    <string name="wallet_create_subtitle">Generate a new Bitcoin wallet with a fresh seed phrase</string>
+    <string name="wallet_create_subtitle">Starts from zero, with a new recovery code</string>
     <string name="wallet_create_confirm_title">Create new wallet?</string>
-    <string name="wallet_create_confirm_message">This replaces the current wallet, including its Lightning balance. Without the current recovery phrase, that money is lost.</string>
+    <string name="wallet_create_confirm_message">This replaces the current wallet, including its balance. Without the current recovery code, that money is lost.</string>
 
     <string name="wallet_import">Import wallet</string>
-    <string name="wallet_import_subtitle">Restore a wallet from a 12 or 24-word seed phrase</string>
+    <string name="wallet_import_subtitle">Bring a wallet back with its 12 or 24 words</string>
 
     <string name="wallet_delete">Delete wallet</string>
     <string name="wallet_delete_subtitle">Remove the wallet from this device</string>
     <string name="wallet_delete_confirm_title">Delete wallet?</string>
-    <string name="wallet_delete_confirm_message">This removes the wallet and its Lightning balance from this device. The money only comes back with the recovery phrase. Without it, it is lost.</string>
+    <string name="wallet_delete_confirm_message">This removes the wallet and its balance from this device. The money only comes back with the recovery code. Without it, it is lost.</string>
 
     <string name="qr_code_description">QR code</string>
 
     <!-- Security -->
     <string name="security">Security</string>
 
-    <string name="wallet_seed_phrase">View seed phrase</string>
-    <string name="wallet_seed_phrase_subtitle">Show the 12-word backup phrase for this wallet</string>
-    <string name="seed_phrase_warning">Keep these words safe. Anyone with access to your seed phrase has full control of your funds.</string>
-    <string name="seed_phrase_not_available">Seed phrase not available for this wallet.</string>
+    <string name="wallet_seed_phrase">See the recovery code</string>
+    <string name="wallet_seed_phrase_subtitle">Shows the 12 words of this wallet</string>
+    <string name="seed_phrase_warning">Keep these words safe. Whoever has them controls your money.</string>
+    <string name="seed_phrase_not_available">Recovery code not available for this wallet.</string>
 
     <!-- Danger zone -->
     <string name="danger_zone">Danger zone</string>
 
     <!-- Import -->
-    <string name="enter_seed_phrase">Enter seed phrase</string>
-    <string name="enter_seed_phrase_hint">Enter your 12 or 24 words separated by spaces</string>
+    <string name="enter_seed_phrase">Recovery code</string>
+    <string name="enter_seed_phrase_hint">Enter the 12 or 24 words, separated by spaces</string>
     <string name="import_wallet">Import wallet</string>
     <string name="paste">Paste</string>
 
-    <!-- Welcome carousel -->
-    <string name="welcome_step1_title">Get paid by anyone in the world</string>
-    <string name="welcome_step1_description">Your customers pay with any Lightning wallet. You see everything in dollars.</string>
-    <string name="welcome_step2_title">The money is yours</string>
-    <string name="welcome_step2_description">The keys stay on this device. No account, no registration and no monthly fee.</string>
-    <string name="welcome_step3_title">Install and charge</string>
-    <string name="welcome_step3_description">Enter the amount, show the QR code and that\'s it. Confirmation arrives in seconds.</string>
-
     <!-- Wallet backup -->
-    <string name="wallet_backup_tab_seeds">Seeds</string>
+    <string name="wallet_backup_tab_seeds">Words</string>
     <string name="wallet_backup_tab_qr">QR Code</string>
-    <string name="wallet_backup_qr_caption">Scan with another wallet to import the same seed.</string>
-    <string name="wallet_backup_confirm">I have backed up my seeds</string>
+    <string name="wallet_backup_qr_caption">Scan with another wallet to bring the same money there.</string>
+    <string name="wallet_backup_confirm">I wrote the words on paper</string>
 
     <!-- Scan QR code -->
     <string name="scan_qr_no_camera_title">Camera not available</string>
@@ -154,12 +146,12 @@
     <string name="settings_cashier">Cashier mode</string>
     <string name="settings_cashier_subtitle">Staff who can only charge</string>
     <string name="settings_advanced">Advanced</string>
-    <string name="recovery_phrase">Recovery phrase</string>
-    <string name="recovery_phrase_subtitle">12 words that recover your money</string>
+    <string name="recovery_phrase">Recovery code</string>
+    <string name="recovery_phrase_subtitle">12 words that bring your money back</string>
     <string name="backup_done">Done</string>
-    <string name="backup_pending">Back up</string>
-    <string name="recovery_warning_title">Write it on paper, away from prying eyes</string>
-    <string name="recovery_warning_message">Whoever has these words has your money. Never take a photo and never send them by message. No support team will ask for them.</string>
+    <string name="backup_pending">Write it down</string>
+    <string name="recovery_warning_title">Get paper and a pen</string>
+    <string name="recovery_warning_message">Whoever has these 12 words has your money. Keep the paper away from other people, never take a photo and never send them by message. No support team will ask for them.</string>
     <string name="recovery_show">Show the words</string>
     <string name="recovery_unlock_description">Confirm it is you to see the words.</string>
     <string name="lightning_engine">Lightning engine</string>
@@ -182,14 +174,10 @@
     <string name="store_currency">Currency</string>
     <string name="store_currency_usd">US dollar (US$)</string>
     <string name="store_currency_hint">Other currencies are coming soon.</string>
-    <string name="store_custody_hint">The wallet is yours: the keys stay on this device. Nobody else can move your money.</string>
+    <string name="store_custody_hint">The money is kept on this device. Nobody else can touch it.</string>
     <string name="start_charging">Start charging</string>
     <string name="save">Save</string>
     <string name="done">Done</string>
-    <string name="create_my_wallet">Create my wallet</string>
-    <string name="already_have_wallet">I already have a wallet</string>
-    <string name="create_wallet_title">Your wallet, on this device</string>
-    <string name="create_wallet_message">It takes a few seconds and asks for no registration. Afterwards, back up the recovery phrase in Settings.</string>
     <string name="create_wallet_failed">Could not create the wallet. Try again.</string>
     <string name="import_failed">Could not restore. Check the words and their order.</string>
     <string name="import_word_count">%1$d words (12 or 24 are needed)</string>
@@ -263,12 +251,8 @@
     <string name="refund_pending_value">%1$s (in progress)</string>
     <string name="sale_refunded">Refunded</string>
     <string name="sale_partly_refunded">Partly refunded</string>
-    <string name="backup_quiz_title">Check your notes</string>
-    <string name="backup_quiz_message">Type these words from the paper where you wrote the phrase.</string>
-    <string name="backup_quiz_word">Word %1$d</string>
-    <string name="backup_quiz_mistake">Some word does not match. Check your paper and the order of the words.</string>
+    <string name="backup_quiz_mistake">Not this one. Check the number on your paper.</string>
     <string name="backup_quiz_show_words">See the words again</string>
-    <string name="backup_quiz_check">Check words</string>
     <string name="dollar_value">US$ %1$s</string>
     <string name="balance_in_dollar_and_bitcoin">%1$s in dollars · %2$s</string>
     <string name="send_from_dollars">Taken from dollars</string>
@@ -280,8 +264,7 @@
     <string name="dollar_turn_off">Turn off</string>
     <string name="dollar_turn_off_confirm">Turn off and convert</string>
     <string name="dollar_keep_on">Keep in dollars</string>
-    <string name="dollar_backup_needed">First, back up your recovery phrase. Without it, nobody can recover this money.</string>
-    <string name="dollar_backup_action">Back up now</string>
+    <string name="dollar_backup_needed">You have not written down the recovery code yet. If this device is lost, only the code brings the money back.</string>
     <string name="dollar_intro_title">Your sales become digital dollars</string>
     <string name="dollar_intro_what">You keep charging in Lightning. After each payment, the bitcoin is exchanged for USDB, a digital dollar kept in this wallet.</string>
     <string name="dollar_intro_real">The value follows the dollar, not your local currency.</string>
@@ -421,4 +404,46 @@
     <string name="statement_spark">Spark</string>
     <string name="statement_onchain">Bitcoin network</string>
     <string name="statement_detail_title">Movement</string>
+    <string name="step_of">%1$d of %2$d</string>
+    <string name="read_more">Read the rest ↓</string>
+    <string name="onboarding_name_title">What is your store called?</string>
+    <string name="onboarding_name_message">In three questions, you start accepting bitcoin payments and keeping your money in dollars.</string>
+    <string name="onboarding_restore">I have used this app before</string>
+    <string name="onboarding_money_title">How do you want to keep what you sell?</string>
+    <string name="onboarding_money_message">The customer always pays in bitcoin. You choose how the money stays.</string>
+    <string name="onboarding_money_choose">Choose an option</string>
+    <string name="onboarding_money_keep_dollar">Keep in dollars</string>
+    <string name="onboarding_money_keep_bitcoin">Keep in bitcoin</string>
+    <string name="onboarding_dollar_title">In dollars</string>
+    <string name="onboarding_dollar_message">The value does not swing</string>
+    <string name="onboarding_bitcoin_title">In bitcoin</string>
+    <string name="onboarding_bitcoin_message">The value goes up and down every day</string>
+    <string name="onboarding_facts_title">About keeping it in dollars</string>
+    <string name="onboarding_fact_companies">The exchange depends on outside companies, and the one that issues the digital dollar can block balances. If they stop, you keep selling and receive in bitcoin.</string>
+    <string name="onboarding_fact_cost">Each exchange costs about 0.3% to 0.5%. Sales below about US$ 1 wait in bitcoin until they add up.</string>
+    <string name="onboarding_backup_title">What if this device breaks or gets lost?</string>
+    <string name="onboarding_backup_message">The money is kept here, not in a bank. With a 12-word code, written on paper, you get the money back on another device.</string>
+    <string name="onboarding_backup_hint">It takes about 2 minutes. Without the code, nobody can recover the money for you.</string>
+    <string name="onboarding_backup_later">After the first sale</string>
+    <string name="backup_write_now">Write down the code now</string>
+    <string name="onboarding_preparing_title">Opening %1$s</string>
+    <string name="onboarding_preparing_wallet">Creating your wallet on this device</string>
+    <string name="onboarding_preparing_receive">Turning on payments</string>
+    <string name="onboarding_preparing_dollar">Turning on “keep in dollars”</string>
+    <string name="onboarding_when_online">As soon as the app connects</string>
+    <string name="onboarding_ready_title">%1$s is ready</string>
+    <string name="onboarding_ready_receive">Accepts bitcoin from any customer</string>
+    <string name="onboarding_ready_dollar">Keeps it in dollars</string>
+    <string name="onboarding_ready_bitcoin">Keeps it in bitcoin</string>
+    <string name="onboarding_ready_backup">Recovery code written down</string>
+    <string name="onboarding_ready_no_backup">The recovery code still has to be written down</string>
+    <string name="onboarding_first_charge">Make the first charge</string>
+    <string name="protect_title">You already have money here. Shall we protect it?</string>
+    <string name="protect_message">If this device breaks or gets lost, only a 12-word code brings the money back. It takes about 2 minutes.</string>
+    <string name="protect_later">Remind me later</string>
+    <string name="protect_reminder_title">Protect your money</string>
+    <string name="protect_reminder_message">Write down the recovery code</string>
+    <string name="backup_quiz_question">What is word number %1$d?</string>
+    <string name="backup_protected_title">Money protected</string>
+    <string name="backup_protected_message">Keep the paper somewhere safe, away from this device.</string>
 </resources>

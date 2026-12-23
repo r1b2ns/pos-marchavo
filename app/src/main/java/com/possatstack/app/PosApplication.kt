@@ -2,6 +2,7 @@ package com.possatstack.app
 
 import android.app.Application
 import com.possatstack.app.util.NativeRuntime
+import com.possatstack.app.wallet.dollar.PendingDollarChoice
 import com.possatstack.app.wallet.lightning.LightningEngine
 import com.possatstack.app.wallet.payout.AutoPayouts
 import com.possatstack.app.wallet.payout.PayoutCoordinator
@@ -23,6 +24,8 @@ class PosApplication : Application() {
 
     @Inject lateinit var autoPayouts: AutoPayouts
 
+    @Inject lateinit var pendingDollarChoice: PendingDollarChoice
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -31,6 +34,7 @@ class PosApplication : Application() {
         sendCoordinator.start()
         payoutCoordinator.start()
         autoPayouts.start()
+        pendingDollarChoice.start()
         applicationScope.launch { lightningEngine.start() }
     }
 }
