@@ -24,6 +24,8 @@
 </p>
 
 > **Status: in development.** There is no signed release yet. On mainnet the app moves real money: test with small amounts. Receiving, sending and converting to dollars have been tried with real money. Paying from the dollar balance, withdrawing and converting back to bitcoin have not.
+>
+> This is experimental software, not a financial service. Read the [legal notice](#legal-notice) before using it with real money.
 
 ## Why Marchavo
 
@@ -163,6 +165,14 @@ Ideas and planned work live in [issues](https://github.com/r1b2ns/pos-satstack/i
 ## Contributing
 
 Contributions are welcome, from fixing a typo in a translation to a new feature. Start with [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## Legal notice
+
+- **Software, not a service.** This project publishes source code. It does not hold, move or exchange anyone's money, has no access to wallets or recovery codes, and charges no fee.
+- **Third parties do the rest.** Lightning payments, the exchange to dollars and withdrawals depend on outside companies and networks, each with its own terms. They can fail, stop or refuse a transaction, and the project does not control them.
+- **Experimental, with no warranty.** You can lose money through bugs, a lost device or recovery code, price changes, or the failure of a third party. Use only amounts you can afford to lose.
+- **You are responsible for following the law where you are.** Rules on crypto assets, displaying prices, taxes, invoices and reporting vary by country. If you distribute the app or offer it to others, check whether you need a license.
+- **Not advice.** Nothing here is financial, tax or legal advice, and keeping dollars is not an investment product: there is no yield and no guaranteed value.
 
 ## License
 
